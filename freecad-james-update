@@ -78,7 +78,7 @@ Building on this computer (needs pixi):
       --no-tests     Skip the tests.
       --no-switch    Don't make the new AppImage the current one.
   publish VERSION    Push the source tree of a local build to GitHub as branch
-                     james/VERSION and build it there, e.g. after resolving
+                     source/VERSION and build it there, e.g. after resolving
                      conflicts. Needs the GitHub CLI (gh).
   ci [VERSION]       Start the GitHub build now instead of waiting for the daily
                      check. --rebuild builds even without new feature commits.
@@ -404,8 +404,8 @@ cmd_publish() {
     git -C "$wt" rev-parse -q --verify CHERRY_PICK_HEAD >/dev/null && die "Finish the cherry-pick in $wt first"
     [[ -z "$(git -C "$wt" status --porcelain --untracked-files=no)" ]] || die "$wt has uncommitted changes"
     need gh
-    log "Pushing the source of FreeCAD $version to branch james/$version of $GITHUB_REPO"
-    git -C "$wt" push --force --quiet "https://github.com/$GITHUB_REPO.git" "HEAD:refs/heads/james/$version"
+    log "Pushing the source of FreeCAD $version to branch source/$version of $GITHUB_REPO"
+    git -C "$wt" push --force --quiet "https://github.com/$GITHUB_REPO.git" "HEAD:refs/heads/source/$version"
     cmd_ci "$version" --rebuild
 }
 

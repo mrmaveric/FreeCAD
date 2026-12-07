@@ -42,15 +42,15 @@ cmd_plan() {
     releases="$(gh release list -R "$GITHUB_REPO" --limit 500 --json tagName --jq '.[].tagName')"
     local builds="[]" v ref sha last n tag prerelease
     for v in "${targets[@]}"; do
-        # A branch james/VERSION is a complete source made by hand, e.g. with
+        # A branch source/VERSION is a complete source made by hand, e.g. with
         # resolved conflicts. Otherwise the feature branch is applied.
-        ref="james/$v"
+        ref="source/$v"
         sha="$(git ls-remote "$repo_url" "refs/heads/$ref" | cut -f1)"
         if [[ -z "$sha" ]]; then
             ref="$FEATURE_BRANCH"
             sha="$(git ls-remote "$repo_url" "refs/heads/$ref" | cut -f1)"
         fi
-        [[ -n "$sha" ]] || die "$GITHUB_REPO has neither james/$v nor $FEATURE_BRANCH"
+        [[ -n "$sha" ]] || die "$GITHUB_REPO has neither source/$v nor $FEATURE_BRANCH"
 
         last="$(grep -E "^${v//./\\.}-james\.[0-9]+$" <<<"$releases" | sort -V | tail -n 1 || true)"
         n=0
@@ -91,10 +91,10 @@ cmd_source() {
         && git -C "$dir" update-ref refs/remotes/patch/feature "$sha"
     git -C "$dir" config rerere.enabled false
 
-    if [[ "$ref" == "james/$version" ]]; then
+    if [[ "$ref" == "source/$version" ]]; then
         git -C "$dir" checkout --quiet --detach refs/remotes/patch/feature
         git -C "$dir" merge-base --is-ancestor "refs/tags/$version" HEAD \
-            || die "james/$version is not based on FreeCAD $version"
+            || die "source/$version is not based on FreeCAD $version"
     else
         local status=0
         apply_feature "$dir" "$version" || status=$?
@@ -150,7 +150,7 @@ cmd_package() {
     gzip -9 "$tarball"
 
     # For the release notes, the commits as they are on GitHub: those of a
-    # james/VERSION branch, or the feature commits (their cherry-picks only
+    # source/VERSION branch, or the feature commits (their cherry-picks only
     # exist in this build)
     local range="refs/tags/$version..HEAD"
     if ! git -C "$src" merge-base --is-ancestor HEAD refs/remotes/patch/feature; then

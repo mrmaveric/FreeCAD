@@ -58,7 +58,7 @@ first time it starts ("More info", "Run anyway").
 | `feature/section-view` | The section view: FreeCAD's `main` plus its commits. |
 | `feature/tree-reorder` | The tree reordering, on top of `feature/section-view`. The builds use this branch, so they have both. |
 | `james` | This tooling, the default branch: the installer, `freecad-james-update`, the packaging and the workflow. |
-| `james/VERSION` | Optional. The source of one release made by hand, e.g. with resolved conflicts. |
+| `source/VERSION` | Optional. The source of one release made by hand, e.g. with resolved conflicts. |
 | `main` | FreeCAD's `main`, as it was when the fork was made. Not used. |
 
 The workflow [`release.yml`](.github/workflows/release.yml) runs daily. It looks
@@ -66,7 +66,7 @@ for the newest FreeCAD release (and the newest release candidate, if that is
 newer). If there is no build of it with the current feature commits, it:
 
 1. takes the release tag from FreeCAD and cherry-picks the commits of
-   `feature/tree-reorder` onto it, or uses `james/VERSION` if that exists,
+   `feature/tree-reorder` onto it, or uses `source/VERSION` if that exists,
 2. builds it for Linux and Windows the way FreeCAD builds its releases
    (`package/bundle` and the pixi environment of the release),
 3. packages it with FreeCAD's scripts, changed only in name, icon and desktop
@@ -117,7 +117,7 @@ freecad-james-update build 26.4 --resume
 freecad-james-update publish 26.4
 ```
 
-`publish` pushes the resolved source as `james/26.4` and builds it on GitHub.
+`publish` pushes the resolved source as `source/26.4` and builds it on GitHub.
 git remembers the resolution (rerere), so the next release with the same
 conflict is resolved automatically by `freecad-james-update build`. Claude Code
 can do the resolving too.
